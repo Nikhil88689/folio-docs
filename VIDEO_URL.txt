@@ -1,2 +1,2 @@
 Walkthrough video (3-5 min): <PASTE YOUTUBE (UNLISTED) OR LOOM LINK HERE>
-Live product: <PASTE LIVE URL HERE>
+Live product: https://folio-docs-five.vercel.app

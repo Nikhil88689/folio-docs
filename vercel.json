@@ -2,11 +2,11 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "npm ci --include=dev",
-  "buildCommand": "npm run build",
+  "buildCommand": "npm run build && npm run build:vercel",
   "outputDirectory": "client/dist",
   "functions": {
     "api/index.js": {
-      "includeFiles": "dist/server/**",
+      "includeFiles": "dist/vercel/**",
       "maxDuration": 30
     }
   },

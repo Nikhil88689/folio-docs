@@ -17,3 +17,6 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - run: npm run build:vercel
+      # The serverless bundle must load even on runtimes without require(esm) support.
+      - run: node --no-experimental-require-module -e "import('./dist/vercel/handler.mjs').then(m => { if (typeof m.default !== 'function') process.exit(1) })"

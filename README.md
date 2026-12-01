@@ -2,7 +2,7 @@
 
 A focused, full-stack slice of a Google Docs–style tool: rich-text documents with autosave, file import, and owner/editor/viewer sharing, backed by Postgres.
 
-**Live demo:** `<LIVE_URL>` · **Walkthrough video:** see [`VIDEO_URL.txt`](VIDEO_URL.txt)
+**Live demo:** **https://folio-docs-five.vercel.app** · **Walkthrough video:** see [`VIDEO_URL.txt`](VIDEO_URL.txt)
 
 | Demo account | Email | Password |
 |---|---|---|
@@ -12,7 +12,7 @@ A focused, full-stack slice of a Google Docs–style tool: rich-text documents w
 
 The login screen has one-click buttons for each account. **To test sharing, open the app as Alice in one window and as Bob in an incognito/private window.**
 
-> The free hosting tier sleeps when idle, so the first request can take 30–60 seconds to wake up.
+> Hosted free on Vercel + Neon. The first request after a quiet spell can take a few seconds while the database wakes up.
 
 ![Home](docs/screenshots/02-home.png)
 
@@ -71,7 +71,7 @@ The live demo runs entirely on free tiers with no credit card: **Vercel** (hosti
 2. **App:** [vercel.com/new](https://vercel.com/new) → import this GitHub repo. [`vercel.json`](vercel.json) already holds the build settings; before deploying, add the environment variables `DATABASE_URL` (the Neon string) and `DEMO_MODE=true`.
 3. On the first request the app creates its tables and seeds the demo accounts.
 
-How it maps to serverless: Vercel serves the built React app from its CDN and routes `/api/*` to one function ([`api/index.js`](api/index.js) → `server/src/vercel.ts`) that reuses the same Express app. Presence is kept in Postgres, not memory, so it is correct across function instances. Request bodies are capped at 4.5 MB on Vercel, hence the 4 MB upload limit. Neon pauses idle compute, and the connection pool handles the dropped connections (covered by a test).
+How it maps to serverless: Vercel serves the built React app from its CDN and routes `/api/*` to one function ([`api/index.js`](api/index.js) → `server/src/vercel.ts`, bundled with esbuild so it loads on any Node runtime) that reuses the same Express app. Presence is kept in Postgres, not memory, so it is correct across function instances. Request bodies are capped at 4.5 MB on Vercel, hence the 4 MB upload limit. Neon pauses idle compute, and the connection pool handles the dropped connections (covered by a test).
 
 **Anywhere else:** the [`Dockerfile`](Dockerfile) builds a single image; set `DATABASE_URL` (Neon and Supabase free tiers work), or mount a volume at `/app/.data` to use embedded Postgres.
 

@@ -1,11 +1,11 @@
-// Vercel serverless function entry. The real code lives in server/src/vercel.ts and is compiled
-// to dist/server/ by `npm run build` (see vercel.json for how it is bundled and routed).
+// Vercel serverless function entry. The real code lives in server/src/vercel.ts and is bundled
+// by esbuild into dist/vercel/handler.mjs (npm run build:vercel; see vercel.json for routing).
 // Loaded lazily so a failure to load is reported as a JSON error instead of an opaque crash.
 let handlerPromise;
 
 export default async function handler(req, res) {
   try {
-    handlerPromise ??= import('../dist/server/vercel.js').then((m) => m.default);
+    handlerPromise ??= import('../dist/vercel/handler.mjs').then((m) => m.default);
     const fn = await handlerPromise;
     return fn(req, res);
   } catch (err) {
