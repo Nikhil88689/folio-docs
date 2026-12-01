@@ -32,7 +32,7 @@ The login screen has one-click buttons for each account. **To test sharing, open
 
 ## Run locally
 
-Requirements: **Node.js 20.11+** (tested on 22 and 24). Nothing else — no database install.
+Requirements: **Node.js 22.12+** (tested on 22 and 24). Nothing else — no database install.
 
 ```bash
 npm install

@@ -1,5 +1,5 @@
 import { mkdirSync } from 'node:fs';
-import { PGlite } from '@electric-sql/pglite';
+import type { PGlite } from '@electric-sql/pglite';
 import pg from 'pg';
 
 /**
@@ -18,6 +18,8 @@ export async function createPgliteDb(dataDir?: string): Promise<Db> {
   // dataDir undefined => purely in-memory (used by tests).
   // PGlite only creates the leaf directory, so make sure parents exist on a fresh checkout.
   if (dataDir) mkdirSync(dataDir, { recursive: true });
+  // Loaded on demand: production (DATABASE_URL / serverless) never pays for the 27 MB WASM engine.
+  const { PGlite } = await import('@electric-sql/pglite');
   const client = dataDir ? new PGlite(dataDir) : new PGlite();
   await client.waitReady;
   const wrap = (q: Pick<PGlite, 'query'>): Db => ({

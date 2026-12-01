@@ -13,6 +13,7 @@ export default async function handler(req, res) {
     console.error('[folio] failed to load server', err);
     res.statusCode = 500;
     res.setHeader('Content-Type', 'application/json');
-    res.end(JSON.stringify({ error: { code: 'boot_failed', message: `Server failed to load: ${err?.message ?? err}` } }));
+    // Details go to the function logs only; the client gets a generic message.
+    res.end(JSON.stringify({ error: { code: 'boot_failed', message: 'The server failed to start. Please try again shortly.' } }));
   }
 }
