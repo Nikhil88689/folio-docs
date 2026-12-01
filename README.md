@@ -2,7 +2,7 @@
 
 A focused, full-stack slice of a Google Docs–style tool: rich-text documents with autosave, file import, and owner/editor/viewer sharing, backed by Postgres.
 
-**Live demo:** **https://folio-docs-five.vercel.app** · **Walkthrough video:** see [`VIDEO_URL.txt`](VIDEO_URL.txt)
+**Live demo:** **https://folio-docs-five.vercel.app** · **Walkthrough video:** **https://www.loom.com/share/a3fc70c99b3247b98eed143791eac3c4**
 
 | Demo account | Email | Password |
 |---|---|---|

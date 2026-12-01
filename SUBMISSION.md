@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Live product** | **https://folio-docs-five.vercel.app** (free tier: the first request after a quiet spell can take a few seconds while the database wakes) |
-| **Walkthrough video** | `<VIDEO_URL>` (also in `VIDEO_URL.txt`) |
+| **Walkthrough video** | **https://www.loom.com/share/a3fc70c99b3247b98eed143791eac3c4** (also in `VIDEO_URL.txt`) |
 | **Test accounts** | `alice@folio.test` · `bob@folio.test` · `carol@folio.test`. Password for all: **`demo1234`**. The login page also has one-click buttons. |
 | **Fastest sharing test** | Window 1: sign in as Alice. Private window: sign in as Bob. Alice opens a doc → **Share** → `bob@folio.test`. Bob sees it under **Shared with me**. |
 
