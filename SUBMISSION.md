@@ -4,6 +4,8 @@
 
 | | |
 |---|---|
+| **Google Drive folder** | https://drive.google.com/drive/folders/10J-8fpQVn5wXyxgl9Yn0cVhW0o4wIUHK?usp=sharing |
+| **Source (GitHub)** | https://github.com/Nikhil88689/folio-docs |
 | **Live product** | **https://folio-docs-five.vercel.app** (free tier: the first request after a quiet spell can take a few seconds while the database wakes) |
 | **Walkthrough video** | **https://www.loom.com/share/a3fc70c99b3247b98eed143791eac3c4** (also in `VIDEO_URL.txt`) |
 | **Test accounts** | `alice@folio.test` · `bob@folio.test` · `carol@folio.test`. Password for all: **`demo1234`**. The login page also has one-click buttons. |
@@ -26,7 +28,7 @@
 | `samples/` | Example `.md`, `.txt` and `.docx` files for trying import |
 | `vercel.json`, `api/` | Vercel deployment config (the live demo runs on Vercel + Neon, both free) |
 | `render.yaml`, `Dockerfile`, `scripts/` | Alternative deploy paths: Render blueprint, container image |
-| `.github/workflows/ci.yml` | CI: typecheck, test, build |
+| `.github/workflows/ci.yml` | CI: typecheck, tests, build, and a load check of the serverless bundle |
 
 ## Status
 
