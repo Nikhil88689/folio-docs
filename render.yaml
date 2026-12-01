@@ -1,11 +1,6 @@
-# One-click deploy on Render: New + > Blueprint > pick this repo.
-# Creates a free Postgres database and a free web service wired to it.
-databases:
-  - name: folio-db
-    plan: free
-    databaseName: folio
-    user: folio
-
+# Free deploy on Render: New + > Blueprint > pick this repo.
+# Creates one free web service (no credit card needed). The database is external:
+# paste a free Postgres connection string (e.g. from neon.com) when Render asks for DATABASE_URL.
 services:
   - type: web
     name: folio-docs
@@ -22,6 +17,4 @@ services:
       - key: DEMO_MODE
         value: "true"
       - key: DATABASE_URL
-        fromDatabase:
-          name: folio-db
-          property: connectionString
+        sync: false # Render prompts for this value; it is never stored in the repo

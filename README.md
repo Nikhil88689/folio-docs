@@ -53,11 +53,11 @@ To use a real Postgres instead: `DATABASE_URL=postgres://… npm start` (see [`.
 ### Tests
 
 ```bash
-npm test             # 16 API/integration tests (Vitest + Supertest, real Postgres engine, no mocks)
+npm test             # 17 API/integration tests (Vitest + Supertest, real Postgres engine, no mocks)
 npm run typecheck    # strict TypeScript, server + client
 ```
 
-The tests cover permissions end to end (owner / editor / viewer / no access), version-conflict detection, HTML sanitization, input validation, `.md` / `.txt` / `.docx` import, bad and corrupt uploads, and the production `node-postgres` adapter over the real Postgres wire protocol.
+The tests cover permissions end to end (owner / editor / viewer / no access), version-conflict detection, HTML sanitization, input validation, `.md` / `.txt` / `.docx` import, bad and corrupt uploads, and the production `node-postgres` adapter over the real Postgres wire protocol, including reconnecting after the database drops connections.
 
 There is also a two-user browser test (Alice and Bob in separate Chrome sessions) covering the main flows: `pip install playwright && python e2e/two_user_flow.py http://localhost:3000 e2e/shots`.
 
@@ -65,7 +65,13 @@ There is also a two-user browser test (Alice and Bob in separate Chrome sessions
 
 ## Deploy
 
-**Render (one click, free):** push this repo to GitHub → Render dashboard → **New + → Blueprint** → select the repo. [`render.yaml`](render.yaml) creates a free Postgres database and a web service connected to it. Build: `npm ci --include=dev && npm run build`, start: `npm start`, health check: `/api/health`.
+The live demo runs entirely on free tiers, with no credit card: **Render** (free web service) + **Neon** (free serverless Postgres).
+
+1. **Database:** create a free project at [neon.com](https://neon.com) and copy its connection string (`postgresql://…neon.tech/…?sslmode=require`).
+2. **App:** Render dashboard → **New + → Blueprint** → select this repo. [`render.yaml`](render.yaml) creates one free web service and asks for `DATABASE_URL`; paste the Neon string. Build: `npm ci --include=dev && npm run build`, start: `npm start`, health check: `/api/health`.
+3. On first boot the app creates its tables and seeds the demo accounts.
+
+Free-tier behaviour: the Render service sleeps after about 15 minutes idle (the first request then takes about a minute), and Neon pauses idle compute. The server handles the dropped database connections and reconnects without restarting; this is covered by a test.
 
 **Anywhere else:** the [`Dockerfile`](Dockerfile) builds a single image; set `DATABASE_URL` (Neon and Supabase free tiers work), or mount a volume at `/app/.data` to use embedded Postgres.
 

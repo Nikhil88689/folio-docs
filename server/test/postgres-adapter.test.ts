@@ -51,6 +51,29 @@ describe('node-postgres adapter (production path)', () => {
     await bob.patch(`/api/documents/${roadmap.id}`).send({ content: '<p>stale</p>', baseVersion: roadmap.version }).expect(409);
   });
 
+  it('survives the database dropping idle connections (e.g. Neon scale-to-zero) and reconnects', async () => {
+    const pg2 = await PGlite.create();
+    const port = 17432 + Math.floor(Math.random() * 1000);
+    const url = `postgres://postgres:postgres@127.0.0.1:${port}/postgres?sslmode=disable`;
+    let srv = new PGLiteSocketServer({ db: pg2, port, host: '127.0.0.1' });
+    await srv.start();
+    const flaky = await createPostgresDb(url);
+    try {
+      expect(await flaky.query('SELECT 1 AS ok')).toEqual([{ ok: 1 }]); // leaves an idle pooled client
+
+      await srv.stop(); // server goes away under the idle client -> pool 'error' event
+      await new Promise((r) => setTimeout(r, 300)); // an unhandled 'error' would crash the process here
+
+      srv = new PGLiteSocketServer({ db: pg2, port, host: '127.0.0.1' });
+      await srv.start();
+      expect(await flaky.query('SELECT 2 AS ok')).toEqual([{ ok: 2 }]); // fresh connection, no restart needed
+    } finally {
+      await flaky.close();
+      await srv.stop();
+      await pg2.close();
+    }
+  });
+
   it('rolls back a failed transaction', async () => {
     await expect(
       db.transaction(async (tx) => {

@@ -53,6 +53,10 @@ export async function createPostgresDb(connectionString: string): Promise<Db> {
     max: 5,
     ssl: needsSsl ? { rejectUnauthorized: false } : undefined,
   });
+  // Serverless Postgres (e.g. Neon) suspends idle compute and drops idle connections.
+  // Without this listener that drop is an unhandled 'error' event and crashes the process;
+  // with it, the pool just discards the dead client and opens a new one on the next query.
+  pool.on('error', (err) => console.warn('[db] idle client error (will reconnect):', err.message));
   const db: Db = {
     async query<T>(sql: string, params: unknown[] = []) {
       const res = await pool.query(sql, params);

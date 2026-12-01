@@ -20,11 +20,11 @@
 | `VIDEO_URL.txt` | Walkthrough video link |
 | `docs/screenshots/` | 11 screenshots of every main flow (desktop and mobile) |
 | `server/` | Express + TypeScript API, Postgres data layer, auth, sharing, import |
-| `server/test/` | 16 automated tests (Vitest + Supertest, real Postgres engine) |
+| `server/test/` | 17 automated tests (Vitest + Supertest, real Postgres engine) |
 | `client/` | React + Vite + TipTap frontend |
 | `e2e/two_user_flow.py` | Two-user browser end-to-end test (Playwright) |
 | `samples/` | Example `.md`, `.txt` and `.docx` files for trying import |
-| `render.yaml`, `Dockerfile` | One-click Render deploy (with free Postgres) and a portable container |
+| `render.yaml`, `Dockerfile` | Free Render deploy (web service; database on Neon's free tier) and a portable container |
 | `.github/workflows/ci.yml` | CI: typecheck, test, build |
 
 ## Status
