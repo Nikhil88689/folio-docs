@@ -20,11 +20,12 @@
 | `VIDEO_URL.txt` | Walkthrough video link |
 | `docs/screenshots/` | 11 screenshots of every main flow (desktop and mobile) |
 | `server/` | Express + TypeScript API, Postgres data layer, auth, sharing, import |
-| `server/test/` | 17 automated tests (Vitest + Supertest, real Postgres engine) |
+| `server/test/` | 18 automated tests (Vitest + Supertest, real Postgres engine) |
 | `client/` | React + Vite + TipTap frontend |
 | `e2e/two_user_flow.py` | Two-user browser end-to-end test (Playwright) |
 | `samples/` | Example `.md`, `.txt` and `.docx` files for trying import |
-| `render.yaml`, `Dockerfile` | Free Render deploy (web service; database on Neon's free tier) and a portable container |
+| `vercel.json`, `api/` | Vercel deployment config (the live demo runs on Vercel + Neon, both free) |
+| `render.yaml`, `Dockerfile`, `scripts/` | Alternative deploy paths: Render blueprint, container image |
 | `.github/workflows/ci.yml` | CI: typecheck, test, build |
 
 ## Status
@@ -40,7 +41,7 @@
 ### Incomplete or deliberately out of scope
 - No real-time character-by-character co-editing. Simultaneous edits are detected and resolved through a conflict prompt instead of merged.
 - No sign-up or password reset (seeded accounts only); no comments, version history, images or tables.
-- Presence is in-memory, so it works with a single server instance.
+- Presence updates by polling (about 4s), not instantly pushed.
 
 ### Next 2–4 hours
 1. Version history (throttled snapshots with restore), built on the existing `version` column.

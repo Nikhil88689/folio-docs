@@ -50,7 +50,8 @@ export async function createPostgresDb(connectionString: string): Promise<Db> {
   const needsSsl = shouldUseSsl(connectionString);
   const pool = new pg.Pool({
     connectionString,
-    max: 5,
+    // Serverless instances multiply; keep each one's pool tiny so Neon's connection limit isn't exhausted.
+    max: process.env.VERCEL ? 2 : 5,
     ssl: needsSsl ? { rejectUnauthorized: false } : undefined,
   });
   // Serverless Postgres (e.g. Neon) suspends idle compute and drops idle connections.
@@ -121,6 +122,13 @@ export async function migrate(db: Db): Promise<void> {
       PRIMARY KEY (document_id, user_id)
     )`,
     `CREATE INDEX IF NOT EXISTS document_shares_user_idx ON document_shares(user_id)`,
+    `CREATE TABLE IF NOT EXISTS document_presence (
+      document_id TEXT NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+      user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      mode        TEXT NOT NULL,
+      last_seen   TIMESTAMPTZ NOT NULL DEFAULT now(),
+      PRIMARY KEY (document_id, user_id)
+    )`,
   ];
   for (const sql of statements) await db.query(sql);
 }

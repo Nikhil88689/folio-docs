@@ -125,6 +125,33 @@ describe('document lifecycle and sharing', () => {
     expect(renamed.body.document).toMatchObject({ title: 'Renamed', version: 2 });
   });
 
+  it('shows who else has a document open, and reflects role changes (presence)', async () => {
+    const alice = await signIn('alice@folio.test');
+    const bob = await signIn('bob@folio.test');
+    const { body } = await alice.post('/api/documents').send({ title: 'Presence' }).expect(201);
+    const id = body.document.id;
+    await alice.post(`/api/documents/${id}/shares`).send({ email: 'bob@folio.test', role: 'viewer' }).expect(201);
+
+    const first = await alice.post(`/api/documents/${id}/presence`).send({ mode: 'editing' }).expect(200);
+    expect(first.body.viewers).toEqual([]); // alone so far
+    expect(first.body.role).toBe('owner');
+
+    const bobBeat = await bob.post(`/api/documents/${id}/presence`).send({ mode: 'viewing' }).expect(200);
+    expect(bobBeat.body.role).toBe('viewer');
+    expect(bobBeat.body.viewers).toEqual([expect.objectContaining({ name: 'Alice Chen', mode: 'editing' })]);
+
+    const aliceAgain = await alice.post(`/api/documents/${id}/presence`).send({ mode: 'editing' }).expect(200);
+    expect(aliceAgain.body.viewers).toEqual([expect.objectContaining({ name: 'Bob Martins', mode: 'viewing' })]);
+
+    await bob.delete(`/api/documents/${id}/presence`).expect(204);
+    const afterLeave = await alice.post(`/api/documents/${id}/presence`).send({ mode: 'editing' }).expect(200);
+    expect(afterLeave.body.viewers).toEqual([]);
+
+    // Someone without access can neither heartbeat nor learn the document exists
+    const carol = await signIn('carol@folio.test');
+    await carol.post(`/api/documents/${id}/presence`).send({ mode: 'viewing' }).expect(404);
+  });
+
   it('sanitizes stored HTML', async () => {
     const alice = await signIn('alice@folio.test');
     const { body } = await alice

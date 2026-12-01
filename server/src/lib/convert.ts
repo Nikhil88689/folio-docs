@@ -5,7 +5,7 @@ import { HttpError } from '../errors.js';
 import { sanitizeDocHtml } from './sanitize.js';
 
 export const SUPPORTED_EXTENSIONS = ['.txt', '.md', '.markdown', '.docx'] as const;
-export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // Vercel caps request bodies at 4.5 MB;
 
 export interface ConvertedFile {
   title: string;

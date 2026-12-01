@@ -78,4 +78,4 @@ export const api = {
 };
 
 export const SUPPORTED_UPLOADS = '.txt,.md,.markdown,.docx';
-export const SUPPORTED_UPLOADS_LABEL = '.txt, .md, .docx · up to 5 MB';
+export const SUPPORTED_UPLOADS_LABEL = '.txt, .md, .docx · up to 4 MB';

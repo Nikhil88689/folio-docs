@@ -229,7 +229,7 @@ export function documentRoutes(db: Db, presence: PresenceTracker) {
     const { id, userId } = req.params;
     await requireRole(db, id, user.id, userId === user.id ? 'viewer' : 'owner');
     await db.query('DELETE FROM document_shares WHERE document_id = $1 AND user_id = $2', [id, userId]);
-    presence.leave(id, userId);
+    await presence.leave(id, userId);
     res.status(204).end();
   });
 
@@ -247,8 +247,9 @@ export function documentRoutes(db: Db, presence: PresenceTracker) {
          FROM documents d LEFT JOIN users u ON u.id = d.updated_by WHERE d.id = $1`,
       [id],
     );
+    const viewers = await presence.heartbeat(id, user, mode);
     res.json({
-      viewers: presence.heartbeat(id, user, mode).map(({ id: uid, name, color, mode: m }) => ({ id: uid, name, color, mode: m })),
+      viewers,
       // Role is echoed so a permission change by the owner takes effect live (e.g. editor -> viewer).
       role,
       version: meta.version,
@@ -258,9 +259,9 @@ export function documentRoutes(db: Db, presence: PresenceTracker) {
     });
   });
 
-  r.delete('/:id/presence', (req, res) => {
+  r.delete('/:id/presence', async (req, res) => {
     const user = currentUser(req);
-    presence.leave(req.params.id, user.id);
+    await presence.leave(req.params.id, user.id);
     res.status(204).end();
   });
 

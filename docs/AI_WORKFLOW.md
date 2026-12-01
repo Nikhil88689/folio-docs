@@ -28,7 +28,7 @@
 
 ## How I verified correctness, UX and reliability
 
-1. **Automated tests (17):** API integration tests against a real Postgres engine (PGlite), covering permissions, 409 conflicts, sanitization (`<script>` and `onerror` stripped), validation, and `.md` / `.txt` / `.docx` / corrupt / unsupported imports. A second suite runs the **production `node-postgres` adapter over the Postgres wire protocol**, so the deployed configuration is tested and not just the local one, including recovery when a serverless database drops idle connections.
+1. **Automated tests (18):** API integration tests against a real Postgres engine (PGlite), covering permissions, 409 conflicts, sanitization (`<script>` and `onerror` stripped), validation, and `.md` / `.txt` / `.docx` / corrupt / unsupported imports. A second suite runs the **production `node-postgres` adapter over the Postgres wire protocol**, so the deployed configuration is tested and not just the local one, including recovery when a serverless database drops idle connections.
 2. **Two-user browser E2E** in real Chrome (`e2e/two_user_flow.py`): create → format → reload and check every mark/list persisted → privacy (Bob gets "can't open") → share as viewer → read-only editor → presence → live upgrade to editor → Bob edits and Alice receives it → simultaneous edits trigger the conflict banner → import → bad file rejected → mobile layout has no horizontal overflow.
 3. **Manual edge cases with curl:** a real `.docx` built from raw OOXML, a corrupt `.docx` (422), a 6 MB file (413), wrong password (generic 401).
 4. **Visual review:** screenshots at desktop and 390px width, checked for layout, hierarchy and state clarity (save indicator, role badges, banners). Issues found this way were fixed and re-tested.

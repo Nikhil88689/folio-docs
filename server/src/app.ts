@@ -38,7 +38,7 @@ export function createApp(db: Db, opts: AppOptions = {}) {
   app.use('/api', loadUser(db));
   app.use('/api/auth', authRoutes(db, { demoMode: opts.demoMode ?? true }));
   app.use('/api/users', requireUser, userRoutes(db));
-  app.use('/api/documents', requireUser, documentRoutes(db, new PresenceTracker()));
+  app.use('/api/documents', requireUser, documentRoutes(db, new PresenceTracker(db)));
   app.use('/api', (_req, _res, next) => next(notFound('Unknown API route.')));
 
   if (opts.staticDir && fs.existsSync(opts.staticDir)) {

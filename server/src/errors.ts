@@ -35,7 +35,7 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   if (err instanceof multer.MulterError) {
     const tooBig = err.code === 'LIMIT_FILE_SIZE';
     res.status(tooBig ? 413 : 400).json({
-      error: { code: 'upload_error', message: tooBig ? 'File is too large (max 5 MB).' : err.message },
+      error: { code: 'upload_error', message: tooBig ? 'File is too large (max 4 MB).' : err.message },
     });
     return;
   }

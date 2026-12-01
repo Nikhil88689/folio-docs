@@ -1,38 +1,47 @@
 import type { User } from './auth.js';
+import type { Db } from './db.js';
 
 /**
  * Lightweight "who else is here" tracking. Clients heartbeat every few seconds while a
- * document is open; anyone not seen for PRESENCE_TTL_MS is considered gone.
+ * document is open; anyone not seen for PRESENCE_TTL_SECONDS is considered gone.
  *
- * Deliberately in-memory: it is ephemeral by nature, and losing it on restart is harmless.
- * Scaling past one server instance would move this to Redis or Postgres LISTEN/NOTIFY.
+ * Stored in Postgres (not process memory) so it is correct on serverless hosts, where
+ * consecutive requests can land on different instances. The rows are tiny and ephemeral;
+ * a scaled-up deployment could move them to Redis or LISTEN/NOTIFY.
  */
-const PRESENCE_TTL_MS = 15_000;
+const PRESENCE_TTL_SECONDS = 15;
 
-type Viewer = Pick<User, 'id' | 'name' | 'color'> & { lastSeen: number; mode: 'editing' | 'viewing' };
+export interface Viewer {
+  id: string;
+  name: string;
+  color: string;
+  mode: 'editing' | 'viewing';
+}
 
 export class PresenceTracker {
-  private docs = new Map<string, Map<string, Viewer>>();
+  constructor(private db: Db) {}
 
-  heartbeat(documentId: string, user: User, mode: Viewer['mode'], now = Date.now()): Viewer[] {
-    let viewers = this.docs.get(documentId);
-    if (!viewers) {
-      viewers = new Map();
-      this.docs.set(documentId, viewers);
-    }
-    viewers.set(user.id, { id: user.id, name: user.name, color: user.color, lastSeen: now, mode });
-    return this.active(documentId, now).filter((v) => v.id !== user.id);
+  /** Records this user's heartbeat and returns everyone *else* currently on the document. */
+  async heartbeat(documentId: string, user: User, mode: Viewer['mode']): Promise<Viewer[]> {
+    await this.db.query(
+      `INSERT INTO document_presence (document_id, user_id, mode, last_seen) VALUES ($1, $2, $3, now())
+       ON CONFLICT (document_id, user_id) DO UPDATE SET mode = EXCLUDED.mode, last_seen = now()`,
+      [documentId, user.id, mode],
+    );
+    await this.db.query(
+      `DELETE FROM document_presence WHERE document_id = $1 AND last_seen < now() - make_interval(secs => $2)`,
+      [documentId, PRESENCE_TTL_SECONDS],
+    );
+    return this.db.query<Viewer>(
+      `SELECT u.id, u.name, u.color, p.mode
+         FROM document_presence p JOIN users u ON u.id = p.user_id
+        WHERE p.document_id = $1 AND p.user_id <> $2
+        ORDER BY p.last_seen DESC`,
+      [documentId, user.id],
+    );
   }
 
-  leave(documentId: string, userId: string) {
-    this.docs.get(documentId)?.delete(userId);
-  }
-
-  private active(documentId: string, now: number): Viewer[] {
-    const viewers = this.docs.get(documentId);
-    if (!viewers) return [];
-    for (const [id, v] of viewers) if (now - v.lastSeen > PRESENCE_TTL_MS) viewers.delete(id);
-    if (viewers.size === 0) this.docs.delete(documentId);
-    return [...viewers.values()];
+  async leave(documentId: string, userId: string): Promise<void> {
+    await this.db.query('DELETE FROM document_presence WHERE document_id = $1 AND user_id = $2', [documentId, userId]);
   }
 }

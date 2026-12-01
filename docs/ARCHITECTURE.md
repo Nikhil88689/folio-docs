@@ -49,8 +49,8 @@ Each document has a `version`. A content save sends `baseVersion` and runs `UPDA
 
 ### Presence and live updates without websockets
 
-While a doc is open, the client sends a heartbeat every 4s. The response returns who else is here, the current `version`, the title and **the caller's current role**. That one call provides presence avatars, automatic refresh when you're idle and someone else saved, and live role changes. Presence state lives in memory because it's ephemeral; losing it on restart costs nothing.
-*Tradeoff:* this is single-instance only. Scaling out means Redis or Postgres `LISTEN/NOTIFY`, plus websockets.
+While a doc is open, the client sends a heartbeat every 4s. The response returns who else is here, the current `version`, the title and **the caller's current role**. That one call provides presence avatars, automatic refresh when you're idle and someone else saved, and live role changes. Presence is stored in a small Postgres table (rows are ephemeral and expire after 15s), so it stays correct on serverless hosts where requests hit different instances.
+*Tradeoff:* polling every 4s is simple but not instant; at larger scale this would become websockets plus Redis or `LISTEN/NOTIFY`.
 
 ### Auth
 
@@ -58,7 +58,7 @@ Seeded demo accounts with real password checks (scrypt). Sessions are random tok
 
 ### Validation and errors
 
-`zod` validates every request body, and a central error handler turns validation, upload (size/type), conflict and unexpected errors into a consistent `{ error: { code, message } }` shape. The client turns those into inline messages or toasts. Upload limits: 5 MB and one file, checked by extension and content (binary text and corrupt `.docx` are rejected with 415/422).
+`zod` validates every request body, and a central error handler turns validation, upload (size/type), conflict and unexpected errors into a consistent `{ error: { code, message } }` shape. The client turns those into inline messages or toasts. Upload limits: 4 MB and one file, checked by extension and content (binary text and corrupt `.docx` are rejected with 415/422).
 
 ### Frontend
 
