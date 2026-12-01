@@ -1,0 +1,35 @@
+# AI workflow note
+
+## Tools
+
+- **Claude Code** (Anthropic, Claude Opus model) as an agentic pair programmer in VS Code. It wrote most of the code and ran builds, tests and browser checks, with me directing scope and reviewing the results.
+- **Playwright (Python)** with real Chrome to verify the UI end to end, and screenshots to review the visual result.
+
+## Where AI materially sped things up
+
+- **Scaffolding and boilerplate:** the Express app, typed API client, zod schemas, CSS system and React components took minutes instead of hours. That left time for the parts that need judgment: the save/conflict model and access control.
+- **Test writing:** the integration tests for permission flows (owner / editor / viewer / no access) and import edge cases were quick to produce and then tighten.
+- **Unfamiliar APIs:** TipTap v3 changed several APIs from v2. Instead of trusting memory, the AI read the installed type definitions (`useEditorState`, `@tiptap/extensions`, StarterKit options) before writing editor code.
+- **Verification at scale:** a two-user Playwright script (Alice and Bob in separate browser sessions) checked sharing, live role changes, presence, live sync and the conflict banner on every iteration, which would be slow to repeat by hand.
+
+## AI output I changed or rejected
+
+| What was generated | What happened | Why |
+|---|---|---|
+| A test assertion written as `.expect(404).catch(() => {})` for "viewer can't delete" | Rejected in review and replaced with a strict `.expect(403)` | Swallowing the failure made the test unable to fail, and 404 was the wrong expectation (a viewer knows the doc exists). |
+| `editor.setEditable(...)` used with defaults | Fixed to `setEditable(x, false)` | Screenshot review showed **"Editing…"** on a freshly opened doc. TipTap v3 emits an update event on that call, which triggered a pointless autosave cycle. |
+| Postgres SSL rule "SSL unless localhost" | Replaced with an explicit rule (public host → SSL, private/internal host → no SSL), a `DATABASE_SSL` override and a unit test | The first version would have broken Render's internal database URLs (`dpg-xxxx-a`) at deploy time. |
+| Mobile document header | Reworked | An automated overflow check at 390px showed the header pushing the avatar off-screen. |
+| Storing documents on SQLite on local disk | Rejected for Postgres + embedded PGlite | Free hosts have ephemeral disks, so persistence would have broken in the live demo. |
+| Storing ProseMirror JSON | Rejected for sanitized HTML | Imports produce HTML on the server, and converting to JSON there needs a DOM. HTML keeps one path and makes export trivial. |
+| A single 725 KB JavaScript bundle | Editor route lazy-loaded | Initial load dropped from 230 KB to 91 KB gzipped, so the login and home screens don't download the editor. |
+
+## How I verified correctness, UX and reliability
+
+1. **Automated tests (16):** API integration tests against a real Postgres engine (PGlite), covering permissions, 409 conflicts, sanitization (`<script>` and `onerror` stripped), validation, and `.md` / `.txt` / `.docx` / corrupt / unsupported imports. A second suite runs the **production `node-postgres` adapter over the Postgres wire protocol**, so the deployed configuration is tested and not just the local one.
+2. **Two-user browser E2E** in real Chrome (`e2e/two_user_flow.py`): create → format → reload and check every mark/list persisted → privacy (Bob gets "can't open") → share as viewer → read-only editor → presence → live upgrade to editor → Bob edits and Alice receives it → simultaneous edits trigger the conflict banner → import → bad file rejected → mobile layout has no horizontal overflow.
+3. **Manual edge cases with curl:** a real `.docx` built from raw OOXML, a corrupt `.docx` (422), a 6 MB file (413), wrong password (generic 401).
+4. **Visual review:** screenshots at desktop and 390px width, checked for layout, hierarchy and state clarity (save indicator, role badges, banners). Issues found this way were fixed and re-tested.
+5. **Strict TypeScript** on both server and client, plus a CI workflow that runs typecheck, tests and build.
+
+The rule I followed: **AI output is a draft until a test, a type check or a screenshot proves it.**
